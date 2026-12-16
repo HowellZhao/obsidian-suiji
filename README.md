@@ -43,7 +43,7 @@ A modern personal bookkeeping plugin featuring multi-ledger management, multi-cu
 安装 BRAT 插件后，添加本项目 GitHub 仓库地址即可自动追踪 Release 更新。
 
 ### 3. 手动安装 / Manual Installation
-从 GitHub Releases 下载 `main.js`、`manifest.json`、`styles.css` 三个文件，放入你的 Vault 目录 `.obsidian/plugins/suiji/` 下，重启或刷新插件列表即可启用。
+从 GitHub Releases 下载 `main.js`、`manifest.json`、`styles.css` 三个文件，放入你的 Vault 目录 `.obsidian/plugins/suiji-finance/` 下，重启或刷新插件列表即可启用。
 
 ---
 
@@ -71,7 +71,7 @@ node --test tests/unit.test.mjs
 3. 如提交至 `obsidianmd/obsidian-releases`，可在 `community-plugins.json` 末尾追加如下条目：
    ```json
    {
-     "id": "suiji",
+     "id": "suiji-finance",
      "name": "Suiji",
      "author": "Howell",
      "description": "Personal bookkeeping workspace with multi-ledger, multi-currency FX rates, financial reports, calendar, templates, and AI-friendly CSV/JSONL storage.",

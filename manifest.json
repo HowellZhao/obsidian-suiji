@@ -1,7 +1,7 @@
 {
-  "id": "suiji",
+  "id": "suiji-finance",
   "name": "Suiji",
-  "version": "3.9.0",
+  "version": "3.9.1",
   "minAppVersion": "1.4.0",
   "description": "Personal bookkeeping workspace with multi-ledger, multi-currency FX rates, financial reports, calendar, templates, and AI-friendly CSV/JSONL storage.",
   "author": "Howell",
