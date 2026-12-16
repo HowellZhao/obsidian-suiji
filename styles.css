@@ -1128,12 +1128,12 @@
 .suiji-dropdown-panel {
   display: none;
   position: fixed;
-  top: 0;
-  left: 0;
+  top: var(--suiji-dd-top, 0);
+  left: var(--suiji-dd-left, 0);
   z-index: 9999;
-  min-width: 215px;
+  min-width: var(--suiji-dd-min-w, 215px);
   max-width: calc(100vw - 20px);
-  max-height: 56vh;
+  max-height: var(--suiji-dd-max-h, 56vh);
   overflow-y: auto;
   padding: 6px;
   background: var(--suiji-glass-strong);
