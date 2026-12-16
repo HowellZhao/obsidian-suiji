@@ -1,0 +1,10 @@
+{
+  "id": "suiji",
+  "name": "Suiji",
+  "version": "3.9.0",
+  "minAppVersion": "1.4.0",
+  "description": "Personal bookkeeping workspace with multi-ledger, multi-currency FX rates, financial reports, calendar, templates, and AI-friendly CSV/JSONL storage.",
+  "author": "Howell",
+  "authorUrl": "https://github.com/HowellZhao/obsidian-suiji",
+  "isDesktopOnly": false
+}
