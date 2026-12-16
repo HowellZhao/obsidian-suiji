@@ -64,11 +64,11 @@ export async function latestRates(base: string, currencies: string[]): Promise<R
   base = currencyCode(base);
   const quotes = [...new Set(currencies.map(currencyCode))].filter((code) => code !== base);
   if (!quotes.length) return {};
-  let timer: ReturnType<typeof setTimeout> | undefined;
+  let timer: number | undefined;
   const response = await Promise.race([
     requestUrl({ url: `https://api.frankfurter.dev/v2/rates?base=${base}&quotes=${quotes.join(",")}`, throw: false }),
-    new Promise<never>((_, reject) => { timer = setTimeout(() => reject(new Error("Exchange rate request timed out")), 30000); })
-  ]).finally(() => clearTimeout(timer));
+    new Promise<never>((_, reject) => { timer = window.setTimeout(() => reject(new Error("Exchange rate request timed out")), 30000); })
+  ]).finally(() => window.clearTimeout(timer));
   if (response.status !== 200 || !Array.isArray(response.json)) throw new Error("Exchange rate request failed");
   const rates: Record<string, { rate: number; date: string; source: string }> = {};
   for (const row of response.json as Array<Record<string, unknown>>) {

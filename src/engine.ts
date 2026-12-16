@@ -773,7 +773,7 @@ export class LedgerEngine {
 
     const subcategories: Record<string, string[]> = {};
     for (const [k, list] of Object.entries(this.settings.subcategories ?? {})) {
-      subcategories[k] = rankList(list, subScore.get(k) ?? new Map());
+      subcategories[k] = rankList(list, subScore.get(k) ?? new Map<string, number>());
     }
 
     return {

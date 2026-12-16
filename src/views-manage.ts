@@ -456,7 +456,7 @@ export class ManageModal extends Modal {
         const dimKind = this.categorySubTab;
         const dimLabel = dimKind === "members" ? "成员" : dimKind === "stores" ? "商家" : "项目";
         const countMap = dimKind === "members" ? usage.member : dimKind === "stores" ? usage.store : usage.project;
-        const rawList = (dimKind === "members" ? settings.members : dimKind === "stores" ? settings.stores : settings.projects) as string[];
+        const rawList = dimKind === "members" ? settings.members : dimKind === "stores" ? settings.stores : settings.projects;
         const filtered = kw ? rawList.filter((item) => item.toLowerCase().includes(kw)) : rawList;
 
         const dimList = listContainer.createDiv({ cls: "suiji-dim-list" });
@@ -860,8 +860,7 @@ export class ManageModal extends Modal {
       byMember.set(member, entry);
     }
 
-    const kpi = body.createDiv({ cls: "suiji-kpi-grid" });
-    kpi.style.marginBottom = "12px";
+    const kpi = body.createDiv({ cls: "suiji-kpi-grid suiji-mb-12" });
     const kCard = (label: string, val: number) => {
       const box = kpi.createDiv({ cls: "suiji-kpi-card" });
       box.createDiv({ cls: "suiji-kpi-label", text: label });
@@ -936,7 +935,7 @@ export class ManageModal extends Modal {
       const isTransfer = tp === "转账";
       catSelect.disabled = isTransfer;
       subSelect.disabled = isTransfer;
-      targetAccSelect.style.display = isTransfer ? "" : "none";
+      targetAccSelect.toggleClass("suiji-is-hidden", !isTransfer);
       catSelect.empty();
       if (!isTransfer) {
         const cats = tp === "收入" ? settings.incomeCategories : settings.categories;
@@ -1631,10 +1630,10 @@ class DimensionItemModal extends Modal {
     const nextName = this.nameValue.trim();
     if (!nextName) return void this.plugin.notice(`请输入${label}名称`);
     const settings = this.plugin.settings;
-    const list = settings[this.opts.kind] as string[];
+    const list = settings[this.opts.kind];
     if (isCreate) {
       if (list.includes(nextName)) return void this.plugin.notice(`${label}「${nextName}」已存在`);
-      (settings[this.opts.kind] as string[]) = [...list, nextName];
+      settings[this.opts.kind] = [...list, nextName];
       this.close();
       await this.onDone();
       this.plugin.notice(`已新增${label}「${nextName}」`);
@@ -1666,7 +1665,7 @@ class DimensionItemModal extends Modal {
 
   private async applyRename(oldName: string, newName: string, label: string): Promise<void> {
     const settings = this.plugin.settings;
-    (settings[this.opts.kind] as string[]) = uniqueStrings((settings[this.opts.kind] as string[]).map((x) => (x === oldName ? newName : x)));
+    settings[this.opts.kind] = uniqueStrings(settings[this.opts.kind].map((x) => (x === oldName ? newName : x)));
     const dimKey = this.opts.kind === "members" ? "member" : this.opts.kind === "stores" ? "store" : "project";
     const hiddenArr = settings.hiddenDimensionItems?.[dimKey];
     if (hiddenArr) {
@@ -1708,8 +1707,9 @@ class AccountEditorModal extends Modal {
     this.modalEl.addClasses(["bookkeeping-modal", "suiji-editor-modal"]);
     const settings = this.plugin.settings;
     const baseCur = settings.finance.baseCurrency || "CNY";
-    const isCreate = !this.account;
-    this.setTitle(isCreate ? "新增账户" : `编辑账户「${this.account!.name}」`);
+    const acc = this.account;
+    const isCreate = !acc;
+    this.setTitle(acc ? `编辑账户「${acc.name}」` : "新增账户");
 
     const content = this.contentEl;
     const f1 = content.createDiv({ cls: "suiji-editor-field" });
@@ -1753,7 +1753,7 @@ class AccountEditorModal extends Modal {
     }).addEventListener("click", () => {
       const nextName = nameInput.value.trim();
       if (!nextName) return void this.plugin.notice("请输入账户名称");
-      if (isCreate) {
+      if (!acc) {
         if (settings.accounts.some((a) => a.name === nextName)) return void this.plugin.notice("账户已存在");
         settings.accounts.push({
           name: nextName,
@@ -1767,7 +1767,6 @@ class AccountEditorModal extends Modal {
         return;
       }
 
-      const acc = this.account!;
       const oldName = acc.name;
       const renamed = nextName !== oldName;
       if (renamed && settings.accounts.some((a) => a.name === nextName)) {

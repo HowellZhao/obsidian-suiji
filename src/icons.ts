@@ -260,20 +260,19 @@ export function categoryIcon(item: Transaction): SVGSVGElement {
 }
 
 export function svgIcon(name: IconName, size = 18): SVGSVGElement {
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("fill", "none");
-  svg.setAttribute("stroke", "currentColor");
-  svg.setAttribute("stroke-width", "1.9");
-  svg.setAttribute("stroke-linecap", "round");
-  svg.setAttribute("stroke-linejoin", "round");
-  svg.setAttribute("width", String(size));
-  svg.setAttribute("height", String(size));
-  svg.style.display = "block";
-  svg.style.flexShrink = "0";
-  svg.style.overflow = "visible";
-  const path = document.createElementNS("http://www.w3.org/2000/svg", "path");
-  path.setAttribute("d", PATHS[name] ?? PATHS.circle);
-  svg.append(path);
+  const svg = createSvg("svg", {
+    cls: "suiji-svg-icon",
+    attr: {
+      viewBox: "0 0 24 24",
+      fill: "none",
+      stroke: "currentColor",
+      "stroke-width": "1.9",
+      "stroke-linecap": "round",
+      "stroke-linejoin": "round",
+      width: String(size),
+      height: String(size)
+    }
+  });
+  svg.createSvg("path", { attr: { d: PATHS[name] ?? PATHS.circle } });
   return svg;
 }

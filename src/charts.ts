@@ -20,9 +20,8 @@ function attachTooltip(host: HTMLElement): {
   show: (xRatio: number, yRatio: number, title: string, lines: Array<{ label: string; value: string; color?: string }>) => void;
   hide: () => void;
 } {
-  host.style.position = "relative";
+  host.addClass("suiji-chart-host");
   const tip = host.createDiv({ cls: "suiji-chart-tooltip" });
-  tip.style.display = "none";
   return {
     show(xRatio, yRatio, title, lines) {
       tip.empty();
@@ -36,7 +35,7 @@ function attachTooltip(host: HTMLElement): {
         row.createSpan({ cls: "suiji-chart-tooltip-label", text: line.label });
         row.createSpan({ cls: "suiji-chart-tooltip-val", text: line.value });
       }
-      tip.style.display = "block";
+      tip.addClass("is-open");
       const leftPct = Math.min(82, Math.max(8, xRatio * 100));
       const topPct = Math.min(72, Math.max(6, yRatio * 100));
       tip.style.left = `${leftPct}%`;
@@ -44,7 +43,7 @@ function attachTooltip(host: HTMLElement): {
       tip.toggleClass("is-right-side", xRatio > 0.65);
     },
     hide() {
-      tip.style.display = "none";
+      tip.removeClass("is-open");
     }
   };
 }

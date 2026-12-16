@@ -10,6 +10,7 @@ import {
   type BookkeepingSettings,
   type EntryTemplate,
   type LedgerInfo,
+  type OverviewLayoutConfig,
   type Transaction,
   type TransactionDraft,
   type TransactionType
@@ -120,7 +121,7 @@ export default class BookkeepingPlugin extends Plugin {
       this.ribbonCaptureTimer = window.setTimeout(() => this.captureRibbonPosition(), 0);
     });
 
-    this.addCommand({ id: "open-dashboard", name: "打开 Suiji 记账", callback: () => void this.openDashboard() });
+    this.addCommand({ id: "open-dashboard", name: "打开记账工作台", callback: () => void this.openDashboard() });
     this.addCommand({ id: "open-ledger", name: "打开流水明细", callback: () => void this.openDashboard("ledger") });
     this.addCommand({ id: "open-overview", name: "打开概览", callback: () => void this.openDashboard("overview") });
     this.addCommand({ id: "open-reports", name: "打开财务报表", callback: () => void this.openDashboard("reports") });
@@ -149,7 +150,7 @@ export default class BookkeepingPlugin extends Plugin {
     this.addCommand({ id: "manage-tags", name: "标签批量管理", callback: () => this.openTagManager() });
     this.addCommand({ id: "process-ai-inbox", name: "处理 AI 记账收件箱 (inbox.jsonl)", callback: () => void this.runAiBridge(true, true) });
     this.addCommand({ id: "sync-ai-artifacts", name: "刷新 AI 摘要与指南 (summary.json)", callback: () => void this.runAiBridge(false, true) });
-    this.addCommand({ id: "selfcheck", name: "Suiji 自检（诊断渲染故障）", callback: () => void this.runSelfCheck(true) });
+    this.addCommand({ id: "selfcheck", name: "诊断渲染与数据自检", callback: () => void this.runSelfCheck(true) });
     this.addSettingTab(new BookkeepingSettingTab(this.app, this));
 
     // 启动延时任务：若仍为旧版 19 列 CSV 先无损迁移为 18 列，再执行 AI 收件箱吞吐与摘要同步
@@ -312,13 +313,13 @@ export default class BookkeepingPlugin extends Plugin {
     }
 
     let migratedFlags = false;
-    if (!raw || !(raw as Partial<BookkeepingSettings>).continuousMigratedV32) {
+    if (!raw?.continuousMigratedV32) {
       settings.mobileContinuousEntry = false;
       settings.desktopContinuousEntry = false;
       settings.continuousMigratedV32 = true;
       migratedFlags = true;
     }
-    if (!raw || !(raw as Partial<BookkeepingSettings>).groupingMigratedV35) {
+    if (!raw?.groupingMigratedV35) {
       if (settings.numberGrouping === "wan") settings.numberGrouping = "thousand";
       settings.groupingMigratedV35 = true;
       migratedFlags = true;
@@ -326,7 +327,7 @@ export default class BookkeepingPlugin extends Plugin {
 
     if (!settings.hiddenDimensionItems || typeof settings.hiddenDimensionItems !== "object") settings.hiddenDimensionItems = {};
     if (!settings.overviewLayout || typeof settings.overviewLayout !== "object") {
-      settings.overviewLayout = JSON.parse(JSON.stringify(DEFAULT_OVERVIEW_LAYOUT));
+      settings.overviewLayout = JSON.parse(JSON.stringify(DEFAULT_OVERVIEW_LAYOUT)) as OverviewLayoutConfig;
     }
     if (!settings.categoryIcons || typeof settings.categoryIcons !== "object") settings.categoryIcons = {};
 
@@ -693,9 +694,7 @@ export default class BookkeepingPlugin extends Plugin {
   async runSelfCheck(showNotice: boolean): Promise<void> {
     const results: string[] = [`Suiji v${PLUGIN_VERSION} 自检 ${new Date().toISOString()}`];
     let failed = false;
-    const host = document.createElement("div");
-    host.style.cssText = "position:absolute;left:-99999px;top:0;width:1180px;height:800px;overflow:hidden;box-sizing:border-box;";
-    document.body.appendChild(host);
+    const host = document.body.createDiv({ cls: "suiji-selfcheck-host" });
 
     const metrics: Record<string, unknown> = {
       version: PLUGIN_VERSION,
@@ -705,8 +704,8 @@ export default class BookkeepingPlugin extends Plugin {
     };
 
     try {
-      const contentEl = host.createDiv({ cls: "view-content" });
-      contentEl.style.cssText = "width:1180px;height:800px;box-sizing:border-box;";
+      const contentEl = host.createDiv();
+      contentEl.addClasses(["view-content", "suiji-selfcheck-content"]);
       const view = DashboardView.createHeadless(this.app, this, contentEl);
       const nextFrame = () => new Promise<void>((resolve) => {
         let done = false;
@@ -725,7 +724,7 @@ export default class BookkeepingPlugin extends Plugin {
       // 1) 流水页签 + 左侧 12 个月边栏 + 下拉面板层叠检测
       await view.onOpen();
       await nextFrame();
-      const headerEl = contentEl.querySelector(".suiji-dash-header") as HTMLElement | null;
+      const headerEl = contentEl.querySelector<HTMLElement>(".suiji-dash-header");
       const headerOverflow = headerEl ? headerEl.scrollWidth > headerEl.clientWidth + 2 : false;
       const ledgerRows = contentEl.querySelectorAll(".suiji-row").length;
       const sidebarMonths = contentEl.querySelectorAll(".suiji-sidebar-month").length;
@@ -734,11 +733,11 @@ export default class BookkeepingPlugin extends Plugin {
       let dropdownFixed = false;
       let dropdownZIndex = 0;
       let dropdownCleanAncestors = false;
-      const firstDropdownBtn = contentEl.querySelector(".suiji-workbench-row2 .suiji-filter-btn") as HTMLButtonElement | null;
+      const firstDropdownBtn = contentEl.querySelector<HTMLButtonElement>(".suiji-workbench-row2 .suiji-filter-btn");
       if (firstDropdownBtn) {
         firstDropdownBtn.click();
         await nextFrame();
-        const openPanel = contentEl.querySelector(".suiji-dropdown-panel.is-open") as HTMLElement | null;
+        const openPanel = contentEl.querySelector<HTMLElement>(".suiji-dropdown-panel.is-open");
         if (openPanel) {
           const panelCs = getComputedStyle(openPanel);
           dropdownFixed = panelCs.position === "fixed";
@@ -761,12 +760,12 @@ export default class BookkeepingPlugin extends Plugin {
       }
 
       // 切到“按账户”检测维度控制条也不含 backdropFilter
-      const accTabBtn = contentEl.querySelector('.suiji-view-tabs button[data-dimension="account"]') as HTMLButtonElement | null;
+      const accTabBtn = contentEl.querySelector<HTMLButtonElement>('.suiji-view-tabs button[data-dimension="account"]');
       let dimToolbarClean = true;
       if (accTabBtn) {
         accTabBtn.click();
         await nextFrame();
-        const dimToolbar = contentEl.querySelector(".suiji-dim-toolbar") as HTMLElement | null;
+        const dimToolbar = contentEl.querySelector<HTMLElement>(".suiji-dim-toolbar");
         if (dimToolbar) {
           const dcs = getComputedStyle(dimToolbar);
           if ((dcs.backdropFilter && dcs.backdropFilter !== "none") || (dcs.transform && dcs.transform !== "none")) {
@@ -799,7 +798,7 @@ export default class BookkeepingPlugin extends Plugin {
       // 2) 概览页签 + 测量净资产主卡高度
       await view.switchTabAsync("overview");
       await nextFrame();
-      const heroEl = contentEl.querySelector(".suiji-hero-card") as HTMLElement | null;
+      const heroEl = contentEl.querySelector<HTMLElement>(".suiji-hero-card");
       const heroHeight = heroEl ? Math.round(heroEl.getBoundingClientRect().height) : 0;
       metrics.heroHeight = heroHeight;
       results.push(`overview: OK (heroHeight=${heroHeight}px)`);
@@ -811,7 +810,7 @@ export default class BookkeepingPlugin extends Plugin {
       // 3) 报表页签 + 遍历全部 10 个子报表
       await view.switchTabAsync("reports");
       await nextFrame();
-      const repTabs = Array.from(contentEl.querySelectorAll(".suiji-manage-tabs button")) as HTMLButtonElement[];
+      const repTabs = Array.from(contentEl.querySelectorAll<HTMLButtonElement>(".suiji-manage-tabs button"));
       for (const tab of repTabs) tab.click();
       metrics.reportTabs = repTabs.length;
       results.push(`reports: OK (tabs=${repTabs.length})`);
@@ -824,11 +823,8 @@ export default class BookkeepingPlugin extends Plugin {
       results.push(`calendar: OK (cells=${calCells})`);
 
       // 5) 手机端 390×844 全四页签无裁切/无溢出 + 液态玻璃 FAB 实机检测
-      host.style.width = "390px";
-      host.style.height = "844px";
-      contentEl.style.width = "390px";
-      contentEl.style.height = "844px";
-      contentEl.addClass("is-mobile");
+      host.addClass("is-mobile-check");
+      contentEl.addClasses(["is-mobile", "is-mobile-check"]);
       const mobileTabs: Record<string, string> = {};
       let mobileHeaderOverflow = false;
       let mobileBodyOverflow = false;
@@ -840,8 +836,8 @@ export default class BookkeepingPlugin extends Plugin {
         await view.switchTabAsync(tabName);
         await nextFrame();
         const hostRight = host.getBoundingClientRect().right;
-        const mHeader = contentEl.querySelector(".suiji-dash-header") as HTMLElement | null;
-        const mBody = contentEl.querySelector(".suiji-dash-body") as HTMLElement | null;
+        const mHeader = contentEl.querySelector<HTMLElement>(".suiji-dash-header");
+        const mBody = contentEl.querySelector<HTMLElement>(".suiji-dash-body");
         const hOver = mHeader ? mHeader.scrollWidth > mHeader.clientWidth + 2 : false;
         const bOver = mBody ? mBody.scrollWidth > mBody.clientWidth + 2 : false;
         let clipped = false;
@@ -865,10 +861,10 @@ export default class BookkeepingPlugin extends Plugin {
           });
         }
         if (tabName === "ledger") {
-          const mobViewTabs = contentEl.querySelector(".suiji-view-tabs") as HTMLElement | null;
+          const mobViewTabs = contentEl.querySelector<HTMLElement>(".suiji-view-tabs");
           const mobTabColsRaw = mobViewTabs ? getComputedStyle(mobViewTabs).gridTemplateColumns : "";
           mobileViewTabCols = mobTabColsRaw ? mobTabColsRaw.split(/\s+/).filter(Boolean).length : 0;
-          const fabEl = contentEl.querySelector(".suiji-mobile-fab") as HTMLElement | null;
+          const fabEl = contentEl.querySelector<HTMLElement>(".suiji-mobile-fab");
           if (fabEl) {
             const fcs = getComputedStyle(fabEl);
             const hasGlass = Boolean(fcs.backdropFilter && fcs.backdropFilter !== "none");

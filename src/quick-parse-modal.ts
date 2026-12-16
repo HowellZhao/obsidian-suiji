@@ -221,7 +221,7 @@ export class QuickParseModal extends Modal {
       }
 
       // 7. 金额或算式
-      if (nativeAmount === null && /^[+\-]?[\d.]+(?:[+\-*/×÷][\d.]+)*$/.test(tok)) {
+      if (nativeAmount === null && /^[+-]?[\d.]+(?:[+*/×÷-][\d.]+)*$/.test(tok)) {
         try {
           nativeAmount = type === "余额变更" ? evaluateSignedAmount(tok) : evaluateAmount(tok);
           continue;

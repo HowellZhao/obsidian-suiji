@@ -127,25 +127,28 @@ export class BookkeepingSettingTab extends PluginSettingTab {
           this.display();
         }));
       }
-      setting.addButton((button) => button.setButtonText("删除").setWarning().onClick(() => {
-        new ConfirmModal(
-          this.app,
-          `确定从账本列表移除「${ledger.name}」？`,
-          () => {
-            void this.plugin.deleteLedger(ledger.id)
-              .then(() => {
-                this.plugin.notice(`已移除账本「${ledger.name}」`);
-                this.display();
-              })
-              .catch((error) => this.plugin.notice(errorMessageZh(error)));
-          },
-          {
-            title: "移除账本确认",
-            detail: `本地目录 ${ledger.folder} 及其 CSV 文件会完整保留，不会从磁盘删除。`,
-            confirmText: "确认移除"
-          }
-        ).open();
-      }));
+      setting.addButton((button) => {
+        button.setButtonText("删除").onClick(() => {
+          new ConfirmModal(
+            this.app,
+            `确定从账本列表移除「${ledger.name}」？`,
+            () => {
+              void this.plugin.deleteLedger(ledger.id)
+                .then(() => {
+                  this.plugin.notice(`已移除账本「${ledger.name}」`);
+                  this.display();
+                })
+                .catch((error) => this.plugin.notice(errorMessageZh(error)));
+            },
+            {
+              title: "移除账本确认",
+              detail: `本地目录 ${ledger.folder} 及其 CSV 文件会完整保留，不会从磁盘删除。`,
+              confirmText: "确认移除"
+            }
+          ).open();
+        });
+        button.buttonEl.addClass("mod-warning");
+      });
     }
 
     let draftLedgerName = "";
@@ -208,7 +211,7 @@ export class BookkeepingSettingTab extends PluginSettingTab {
     // ============ 关于 ============
     new Setting(containerEl).setName(`关于 Suiji v${PLUGIN_VERSION}`).setHeading();
     const usage = containerEl.createDiv({ cls: "suiji-settings-usage" });
-    usage.createEl("h4", { text: "笔记内嵌账目代码块" });
+    usage.createDiv({ cls: "suiji-settings-usage-title", text: "笔记内嵌账目代码块" });
     usage.createEl("pre", { text: "```suiji\nmonth: 2026-12\ntype: 支出\nlimit: 30\n```" });
     usage.createEl("p", { text: "支持参数：month、from、to、type、account、category、member、project、store、tag、limit（最大500）、mode: summary。" });
     new Setting(containerEl).setName("刷新账本数据").addButton((button) => button.setButtonText("立即刷新").onClick(() => void this.plugin.reloadLedgerAndViews()));

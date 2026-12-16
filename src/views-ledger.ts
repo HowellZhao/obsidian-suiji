@@ -432,7 +432,7 @@ export class LedgerListComponent {
       this.showMoreFilters = !this.showMoreFilters;
       moreBtn.setText(this.showMoreFilters ? "收起筛选 ▴" : "更多筛选 ▾");
       moreBtn.toggleClass("is-active", this.showMoreFilters || hasSecondary);
-      if (this.moreDrawerEl) this.moreDrawerEl.style.display = this.showMoreFilters ? "flex" : "none";
+      if (this.moreDrawerEl) this.moreDrawerEl.toggleClass("suiji-is-hidden", !this.showMoreFilters);
     });
 
     row2.createEl("button", { cls: "suiji-filter-clear", text: "清空" }).addEventListener("click", () => {
@@ -447,7 +447,7 @@ export class LedgerListComponent {
     });
 
     this.moreDrawerEl = root.createDiv({ cls: "suiji-more-filters" });
-    this.moreDrawerEl.style.display = this.showMoreFilters ? "flex" : "none";
+    this.moreDrawerEl.toggleClass("suiji-is-hidden", !this.showMoreFilters);
     createDropdown(this.moreDrawerEl, "成员", (panel) => this.renderSetPanel(panel, "members"), this.filters.members.size > 0);
     createDropdown(this.moreDrawerEl, "商家", (panel) => this.renderSetPanel(panel, "stores"), this.filters.stores.size > 0);
     createDropdown(this.moreDrawerEl, "项目", (panel) => this.renderSetPanel(panel, "projects"), this.filters.projects.size > 0);
@@ -614,7 +614,7 @@ export class LedgerListComponent {
       const item = panel.createDiv({ cls: `suiji-panel-item${this.filters.preset === value ? " is-selected" : ""}`, text: label });
       item.addEventListener("click", () => {
         this.applyTimePreset(value, true);
-        this.rerenderPanel(panel, this.renderTimePanel);
+        this.rerenderPanel(panel, (p) => this.renderTimePanel(p));
       });
     }
     if (this.filters.preset === "custom") {
@@ -763,7 +763,7 @@ export class LedgerListComponent {
         } else {
           this.applyScale();
         }
-        this.rerenderPanel(panel, this.renderScalePanel);
+        this.rerenderPanel(panel, (p) => this.renderScalePanel(p));
       });
     }
     if (this.filters.scale !== "all") {
@@ -780,7 +780,7 @@ export class LedgerListComponent {
         else if (this.filters.scale === "month") this.filters.scaleAnchor = now.slice(0, 7);
         else this.filters.scaleAnchor = now;
         this.applyScale();
-        this.rerenderPanel(panel, this.renderScalePanel);
+        this.rerenderPanel(panel, (p) => this.renderScalePanel(p));
       });
     }
   }
@@ -791,14 +791,14 @@ export class LedgerListComponent {
     panel.createDiv({ cls: "suiji-panel-item", text: this.filters.types.size === 0 ? "全部类型（已选）" : "全部类型" }).addEventListener("click", () => {
       this.filters.types.clear();
       this.resetPagination(); this.renderList(); this.renderChips();
-      this.rerenderPanel(panel, this.renderTypesPanel);
+      this.rerenderPanel(panel, (p) => this.renderTypesPanel(p));
     });
     for (const type of types) {
       const checked = this.filters.types.has(type);
       panel.createDiv({ cls: `suiji-panel-item${checked ? " is-selected" : ""}`, text: `${checked ? "☑" : "☐"} ${type}` }).addEventListener("click", () => {
         if (checked) this.filters.types.delete(type); else this.filters.types.add(type);
         this.resetPagination(); this.renderList(); this.renderChips();
-        this.rerenderPanel(panel, this.renderTypesPanel);
+        this.rerenderPanel(panel, (p) => this.renderTypesPanel(p));
       });
     }
   }
@@ -808,7 +808,7 @@ export class LedgerListComponent {
     panel.createDiv({ cls: "suiji-panel-item", text: this.filters.category ? "全部分类" : "全部分类（已选）" }).addEventListener("click", () => {
       this.filters.category = ""; this.filters.subcategory = "";
       this.resetPagination(); this.renderList(); this.renderChips();
-      this.rerenderPanel(panel, this.renderCategoryPanel);
+      this.rerenderPanel(panel, (p) => this.renderCategoryPanel(p));
     });
     const section = (title: string, parents: string[], key: "expense" | "income"): void => {
       panel.createDiv({ cls: "suiji-panel-section", text: title });
@@ -817,7 +817,7 @@ export class LedgerListComponent {
           if (this.filters.category === parent) { this.filters.category = ""; this.filters.subcategory = ""; }
           else { this.filters.category = parent; this.filters.subcategory = ""; }
           this.resetPagination(); this.renderList(); this.renderChips();
-          this.rerenderPanel(panel, this.renderCategoryPanel);
+          this.rerenderPanel(panel, (p) => this.renderCategoryPanel(p));
         });
       }
       if (this.filters.category && parents.includes(this.filters.category)) {
@@ -827,13 +827,13 @@ export class LedgerListComponent {
           panel.createDiv({ cls: `suiji-panel-item${!this.filters.subcategory ? " is-selected" : ""}`, text: "全部二级分类" }).addEventListener("click", () => {
             this.filters.subcategory = "";
             this.resetPagination(); this.renderList(); this.renderChips();
-            this.rerenderPanel(panel, this.renderCategoryPanel);
+            this.rerenderPanel(panel, (p) => this.renderCategoryPanel(p));
           });
           for (const sub of subs) {
             panel.createDiv({ cls: `suiji-panel-item${this.filters.subcategory === sub ? " is-selected" : ""}`, text: sub }).addEventListener("click", () => {
               this.filters.subcategory = sub;
               this.resetPagination(); this.renderList(); this.renderChips();
-              this.rerenderPanel(panel, this.renderCategoryPanel);
+              this.rerenderPanel(panel, (p) => this.renderCategoryPanel(p));
             });
           }
         }
@@ -938,7 +938,7 @@ export class LedgerListComponent {
     this.listEl.empty();
     const items = this.filtered().sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time));
     const hiddenCount = this.filters.dimension !== "none"
-      ? (this.plugin.settings.hiddenDimensionItems?.[this.filters.dimension as LedgerDimensionKey]?.length ?? 0)
+      ? (this.plugin.settings.hiddenDimensionItems?.[this.filters.dimension]?.length ?? 0)
       : 0;
     this.renderSummary(items, hiddenCount);
 
@@ -1115,8 +1115,8 @@ export class LedgerListComponent {
       const body = section.createDiv();
       for (const item of list) this.renderRow(body, item, false, `${Number(item.date.slice(8, 10))} ${weekdayZh(item.date)}`);
       header.addEventListener("click", () => {
-        const willHide = body.style.display !== "none";
-        body.style.display = willHide ? "none" : "";
+        const willHide = !body.hasClass("suiji-is-hidden");
+        body.toggleClass("suiji-is-hidden", willHide);
         chevron.setText(willHide ? "▸" : "▾");
         section.toggleClass("is-collapsed", willHide);
         section.toggleClass("is-expanded", !willHide);
@@ -1316,21 +1316,21 @@ export class LedgerListComponent {
       if (expanded) {
         populateBody();
       } else {
-        body.style.display = "none";
+        body.addClass("suiji-is-hidden");
       }
 
       header.addEventListener("click", () => {
-        const willOpen = body.style.display === "none";
+        const willOpen = body.hasClass("suiji-is-hidden");
         if (willOpen) {
           this.expandedGroups.add(group.key);
           populateBody();
-          body.style.display = "";
+          body.removeClass("suiji-is-hidden");
           chevron.setText("▾");
           section.removeClass("is-collapsed");
           section.addClass("is-expanded");
         } else {
           this.expandedGroups.delete(group.key);
-          body.style.display = "none";
+          body.addClass("suiji-is-hidden");
           chevron.setText("▸");
           section.removeClass("is-expanded");
           section.addClass("is-collapsed");
@@ -1492,8 +1492,5 @@ export class LedgerListComponent {
 }
 
 function createSpan(options: { cls: string; text: string }): HTMLElement {
-  const span = document.createElement("span");
-  span.className = options.cls;
-  span.textContent = options.text;
-  return span;
+  return createEl("span", { cls: options.cls, text: options.text });
 }

@@ -126,17 +126,12 @@ export function typeBadge(type: string): { text: string; cls: string } {
 
 /** 带撤销按钮的 Notice */
 export function showUndoNotice(message: string, onUndo: () => Promise<void> | void, duration = 7000): void {
-  const frag = document.createDocumentFragment();
-  const wrap = document.createElement("div");
-  wrap.className = "suiji-undo-notice";
-  const text = document.createElement("span");
-  text.textContent = message;
-  const btn = document.createElement("button");
-  btn.textContent = "撤销";
-  btn.className = "suiji-undo-btn";
-  wrap.appendChild(text);
-  wrap.appendChild(btn);
-  frag.appendChild(wrap);
+  let btn!: HTMLButtonElement;
+  const frag = createFragment((container) => {
+    const wrap = container.createDiv({ cls: "suiji-undo-notice" });
+    wrap.createSpan({ text: message });
+    btn = wrap.createEl("button", { cls: "suiji-undo-btn", text: "撤销" });
+  });
   const notice = new Notice(frag, duration);
   btn.addEventListener("click", () => {
     notice.hide();
@@ -161,10 +156,7 @@ export function appendHighlightedText(parent: HTMLElement, text: string, keyword
       break;
     }
     if (idx > pos) parent.appendText(text.slice(pos, idx));
-    const mark = document.createElement("mark");
-    mark.className = "suiji-hl";
-    mark.textContent = text.slice(idx, idx + q.length);
-    parent.appendChild(mark);
+    parent.createEl("mark", { cls: "suiji-hl", text: text.slice(idx, idx + q.length) });
     pos = idx + q.length;
   }
 }
@@ -179,29 +171,31 @@ export function buildDonut(container: HTMLElement, data: Array<{ label: string; 
   const radius = (size - stroke) / 2;
   const circumference = 2 * Math.PI * radius;
   const ringWrap = container.createDiv({ cls: "suiji-donut-ring" });
-  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-  svg.setAttribute("viewBox", `0 0 ${size} ${size}`);
-  svg.setAttribute("width", String(size));
-  svg.setAttribute("height", String(size));
-  ringWrap.appendChild(svg);
-  const group = document.createElementNS("http://www.w3.org/2000/svg", "g");
-  group.setAttribute("transform", `rotate(-90 ${size / 2} ${size / 2})`);
-  svg.appendChild(group);
+  const svg = ringWrap.createSvg("svg", {
+    attr: {
+      viewBox: `0 0 ${size} ${size}`,
+      width: String(size),
+      height: String(size)
+    }
+  });
+  const group = svg.createSvg("g", { attr: { transform: `rotate(-90 ${size / 2} ${size / 2})` } });
   let offset = 0;
   for (const item of data) {
     if (item.value <= 0) continue;
     const length = total > 0 ? (Math.abs(item.value) / total) * circumference : 0;
     if (length > 0) {
-      const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
-      c.setAttribute("cx", String(size / 2));
-      c.setAttribute("cy", String(size / 2));
-      c.setAttribute("r", String(radius));
-      c.setAttribute("fill", "none");
-      c.setAttribute("stroke", item.color);
-      c.setAttribute("stroke-width", String(stroke));
-      c.setAttribute("stroke-dasharray", `${length} ${circumference - length}`);
-      c.setAttribute("stroke-dashoffset", String(-offset));
-      group.appendChild(c);
+      group.createSvg("circle", {
+        attr: {
+          cx: String(size / 2),
+          cy: String(size / 2),
+          r: String(radius),
+          fill: "none",
+          stroke: item.color,
+          "stroke-width": String(stroke),
+          "stroke-dasharray": `${length} ${circumference - length}`,
+          "stroke-dashoffset": String(-offset)
+        }
+      });
       offset += length;
     }
   }
@@ -266,11 +260,8 @@ export function closeAllDropdowns(fallbackScope?: HTMLElement): void {
     const html = el as HTMLElement & { removeClass?: (c: string) => void };
     if (typeof html.removeClass === "function") html.removeClass("is-open");
     else el.classList?.remove("is-open");
-    if (html.style) {
-      html.style.top = "";
-      html.style.left = "";
-      html.style.maxHeight = "";
-      html.style.minWidth = "";
+    if (typeof html.setCssProps === "function") {
+      html.setCssProps({ top: "", left: "", "max-height": "", "min-width": "" });
     }
   };
   if (typeof document !== "undefined") {
@@ -366,10 +357,7 @@ export function createDropdown(container: HTMLElement, label: string, render: (p
   const panel = wrapper.createDiv({ cls: "suiji-dropdown-panel" });
   const close = (): void => {
     panel.removeClass("is-open");
-    panel.style.top = "";
-    panel.style.left = "";
-    panel.style.maxHeight = "";
-    panel.style.minWidth = "";
+    panel.setCssProps({ top: "", left: "", "max-height": "", "min-width": "" });
   };
   const toggle = (): void => {
     const willOpen = !panel.hasClass("is-open");

@@ -43,17 +43,19 @@ const CARD_META: Record<OverviewCardId, { label: string; allowHalf: boolean }> =
 };
 
 export function resolveOverviewLayout(saved?: Partial<OverviewLayoutConfig>): OverviewLayoutConfig {
-  const validKpis = Array.isArray(saved?.kpis)
-    ? saved!.kpis.filter((k): k is OverviewKpiId => k in KPI_META)
+  const kpis = saved?.kpis;
+  const validKpis = Array.isArray(kpis)
+    ? kpis.filter((k): k is OverviewKpiId => k in KPI_META)
     : [...DEFAULT_OVERVIEW_LAYOUT.kpis];
 
   const baseCards = DEFAULT_OVERVIEW_LAYOUT.cards.map((c) => ({ ...c }));
-  if (!Array.isArray(saved?.cards)) {
+  const cards = saved?.cards;
+  if (!Array.isArray(cards)) {
     return { kpis: validKpis, cards: baseCards };
   }
   const seen = new Set<OverviewCardId>();
   const mergedCards: OverviewCardLayout[] = [];
-  for (const c of saved!.cards) {
+  for (const c of cards) {
     if (!c || !(c.id in CARD_META) || seen.has(c.id)) continue;
     seen.add(c.id);
     const meta = CARD_META[c.id];

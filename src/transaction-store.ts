@@ -424,7 +424,9 @@ export class TransactionStore {
     if (existing instanceof TFile) await this.app.vault.modify(existing, content);
     else if (this.app.vault.adapter?.exists && await this.app.vault.adapter.exists(path)) await this.app.vault.adapter.write(path, content);
     else await this.app.vault.create(path, content);
-    const updatedFile = this.app.vault.getAbstractFileByPath(path) as TFile;
+    const rawUpdated = this.app.vault.getAbstractFileByPath(path);
+    if (!(rawUpdated instanceof TFile)) throw new Error("保存记录文件失败");
+    const updatedFile = rawUpdated;
     this.cache = [...items];
     this.cachedMtime = updatedFile?.stat?.mtime ?? null;
     this.cachedEngine = null;
@@ -881,7 +883,7 @@ export class TransactionStore {
       for (const sheetName of sheetOrder) {
         const sheet = workbook.Sheets[sheetName];
         if (!sheet) continue;
-        const rows = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, raw: true, defval: "" }) as unknown[][];
+        const rows = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, raw: true, defval: "" });
         if (!rows.length) continue;
         const headerRow = (rows[0] ?? []).map((cell) => String(cell).trim());
         const col = (name: string): number => headerRow.indexOf(name);

@@ -6,7 +6,7 @@ import { fmtMoney, fmtMoneyMasked } from "./ui-kit";
 /** 只读表格嵌入：`suiji` 代码块支持按 month/from/to/account/type/category/member/project/store/tag/limit/mode 嵌入笔记 */
 export class LedgerBlock extends MarkdownRenderChild {
   private version = 0;
-  private timer: ReturnType<typeof setTimeout> | undefined;
+  private timer: number | undefined;
 
   constructor(container: HTMLElement, private readonly plugin: BookkeepingPlugin, private readonly source: string) {
     super(container);
@@ -20,29 +20,28 @@ export class LedgerBlock extends MarkdownRenderChild {
         if (!p.startsWith(`${folder}/`)) return;
         if (p.endsWith("/summary.json") || p.endsWith("/AI_GUIDE.md") || p.includes("/.backups/")) return;
       }
-      clearTimeout(this.timer);
-      this.timer = setTimeout(() => void this.render(), 200);
+      window.clearTimeout(this.timer);
+      this.timer = window.setTimeout(() => void this.render(), 200);
     };
     this.registerEvent(this.plugin.app.vault.on("modify", refresh));
     this.registerEvent(this.plugin.app.vault.on("create", refresh));
     this.registerEvent(this.plugin.app.vault.on("delete", refresh));
     this.registerEvent(this.plugin.app.vault.on("rename", (f) => refresh(f)));
-    this.register(() => { clearTimeout(this.timer); this.version++; });
+    this.register(() => { window.clearTimeout(this.timer); this.version++; });
     void this.render();
   }
 
   private async render(): Promise<void> {
     const version = ++this.version;
     try {
-      const query = Object.fromEntries(
-        this.source
-          .split(/\r?\n/)
-          .map((line) => {
-            const index = line.indexOf(":");
-            return index < 0 ? [] : [line.slice(0, index).trim(), line.slice(index + 1).trim()];
-          })
-          .filter((row) => row.length === 2)
-      );
+      const query: Record<string, string> = {};
+      for (const line of this.source.split(/\r?\n/)) {
+        const index = line.indexOf(":");
+        if (index < 0) continue;
+        const k = line.slice(0, index).trim();
+        const v = line.slice(index + 1).trim();
+        if (k) query[k] = v;
+      }
       const requested = Number(query.limit ?? 20);
       const limit = Number.isFinite(requested) ? Math.min(500, Math.max(1, Math.floor(requested))) : 20;
       const items = (await this.plugin.store.list()).filter((item) =>

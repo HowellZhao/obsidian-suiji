@@ -384,7 +384,7 @@ export class TransactionModal extends Modal {
       const bar = fxContainer.createDiv({ cls: "suiji-fx-bar" });
       bar.createSpan({ text: `当笔汇率 1 ${this.entryCurrency} =` });
       rateInput = bar.createEl("input", { type: "number", value: String(this.entryRate), attr: { step: "0.000001", min: "0.000001" } });
-      bar.createSpan({ text: `${this.baseCurrency}　≈ 折合` });
+      bar.createSpan({ text: `${this.baseCurrency} ≈ 折合` });
       const curNative = evalNative() ?? 0;
       baseInput = bar.createEl("input", { type: "number", value: String(roundMoney(curNative * this.entryRate)), attr: { step: "0.01" } });
       bar.createSpan({ text: this.baseCurrency });
@@ -678,7 +678,7 @@ export class TransactionModal extends Modal {
     });
     noteInput.value = [this.draft.tags.map((t) => `#${t}`).join(" "), displayNote].filter(Boolean).join(" ");
     const syncNoteHeight = (): void => {
-      noteInput.style.height = "auto";
+      noteInput.setCssStyles({ height: "auto" });
       if (noteInput.scrollHeight > 0) {
         noteInput.style.height = `${Math.max(26, Math.min(noteInput.scrollHeight, 130))}px`;
       }
@@ -711,9 +711,8 @@ export class TransactionModal extends Modal {
       };
     } else {
       const dropzone = attachWrap.createDiv({ cls: "suiji-dropzone", text: "📎 拖拽图片到此、点击选择，或 Ctrl+V 粘贴截图" });
-      const fileInput = attachWrap.createEl("input", { type: "file", attr: { accept: "image/*", multiple: "true", style: "display:none" } });
+      const fileInput = attachWrap.createEl("input", { type: "file", cls: "suiji-hidden-input", attr: { accept: "image/*", multiple: "true" } });
       const list = attachWrap.createDiv({ cls: "suiji-editor-attachments" });
-      list.style.marginTop = "6px";
 
       const refreshAttachList = (): void => {
         this.previewUrls.forEach((u) => URL.revokeObjectURL(u));

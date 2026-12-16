@@ -180,7 +180,7 @@ export class CalendarComponent {
     const s = this.engine.summarizeItems(items);
     left.createSpan({
       cls: "suiji-calendar-day-stats",
-      text: `　共 ${items.length} 笔　收 ${fmtMoneyMasked(s.income, m)}　支 ${fmtMoneyMasked(s.expense, m)}`
+      text: ` 共 ${items.length} 笔 · 收 ${fmtMoneyMasked(s.income, m)} · 支 ${fmtMoneyMasked(s.expense, m)}`
     });
 
     header.createEl("button", { cls: "mod-cta", text: "＋ 记该日一笔" })

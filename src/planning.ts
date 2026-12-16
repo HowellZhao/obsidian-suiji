@@ -85,7 +85,8 @@ export function effectiveBudgets(settings: BookkeepingSettings, items: Transacti
   let current = options.rolloverStart;
   for (let step = 0; current <= month; step++) {
     if (step > 1200) throw new Error("名称或日期无效");
-    const anchor = snapshots.filter((key) => key <= current).at(-1);
+    const matched = snapshots.filter((key) => key <= current);
+    const anchor = matched[matched.length - 1];
     const budgets = anchor ? options.budgetBases[anchor]! : settings.monthlyBudgets;
     for (const [key, base] of Object.entries(budgets)) {
       if (!Number.isFinite(base) || base <= 0) continue;

@@ -45,8 +45,9 @@ export class DashboardView extends ItemView {
   /** 无头自检用：跳过 ItemView 构造器的 real WorkspaceLeaf 检查，直接绑定内容容器 */
   static createHeadless(app: App, plugin: BookkeepingPlugin, contentEl: HTMLElement): DashboardView {
     const inst = Object.create(DashboardView.prototype) as DashboardView;
+    const defaultTab: SuijiTab = "ledger";
     Object.assign(inst, {
-      app, plugin, contentEl, tab: "ledger" as SuijiTab, pendingDrill: null,
+      app, plugin, contentEl, tab: defaultTab, pendingDrill: null,
       activeLedgerComponent: null, activeReportsComponent: null, activeCalendarComponent: null,
       ledgerState: null, reportsState: null, calendarState: null, lastLedgerId: ""
     });
@@ -128,7 +129,7 @@ export class DashboardView extends ItemView {
     this.lastLedgerId = currentLedgerId;
 
     const content = this.contentEl;
-    const prevBody = preserveScroll ? (content.querySelector(".suiji-dash-body") as HTMLElement | null) : null;
+    const prevBody = preserveScroll ? content.querySelector<HTMLElement>(".suiji-dash-body") : null;
     const savedScrollTop = prevBody ? prevBody.scrollTop : 0;
     content.empty();
     content.addClass("suiji-dashboard");

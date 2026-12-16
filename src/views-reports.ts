@@ -226,7 +226,7 @@ export class ReportsComponent {
     const items = this.filtered();
     const label = REPORT_TABS.find(([kind]) => kind === this.kind)?.[1] ?? "";
     const fromLabel = this.filters.from === "0000-01-01" ? "建账起" : this.filters.from;
-    this.summaryEl.setText(`${label}　${fromLabel} ～ ${this.filters.to}（本位币：${this.engine.baseCurrency} · ${items.length} 笔）`);
+    this.summaryEl.setText(`${label} ${fromLabel} ～ ${this.filters.to}（本位币：${this.engine.baseCurrency} · ${items.length} 笔）`);
     switch (this.kind) {
       case "daily": this.renderDaily(items); break;
       case "trend": this.renderTrend(items); break;
@@ -635,7 +635,7 @@ export class ReportsComponent {
       for (const a of accs.sort((x, y) => Math.abs(y.base) - Math.abs(x.base))) {
         rows.push({
           cells: [
-            `　├ ${a.name}`,
+            `  ├ ${a.name}`,
             m ? "****" : `${currencySymbol(a.currency)}${fmtMoney(a.native)}`,
             a.currency === this.engine.baseCurrency ? "1" : String(a.rate),
             fmtMoneyMasked(a.base, m),

@@ -54,8 +54,7 @@ export class SuiJiImportModal extends Modal {
     content.empty();
     const picker = content.createDiv({ cls: "suiji-import-picker" });
     const pickButton = picker.createEl("button", { text: "选择随手记导出的 XLS 文件" });
-    const input = picker.createEl("input", { type: "file", attr: { accept: ".xls,.xlsx" } });
-    input.style.display = "none";
+    const input = picker.createEl("input", { type: "file", cls: "suiji-hidden-input", attr: { accept: ".xls,.xlsx" } });
     pickButton.addEventListener("click", () => input.click());
     input.addEventListener("change", () => {
       const file = input.files?.[0];
@@ -75,8 +74,7 @@ export class SuiJiImportModal extends Modal {
           currencySelect.createEl("option", { text: code, value: code });
         }
         currencySelect.value = config.currency;
-        const rateInput = row.createEl("input", { type: "number", value: String(config.rate), attr: { step: "0.000001", min: "0" } });
-        rateInput.style.width = "120px";
+        const rateInput = row.createEl("input", { type: "number", cls: "suiji-import-rate-input", value: String(config.rate), attr: { step: "0.000001", min: "0" } });
         const sync = (): void => {
           this.accountConfigs.set(name, { currency: currencySelect.value, rate: Number(rateInput.value) || 1 });
         };
@@ -100,7 +98,7 @@ export class SuiJiImportModal extends Modal {
       for (const sheetName of ["支出", "收入", "转账", "余额变更", "债权变更"]) {
         const sheet = workbook.Sheets[sheetName];
         if (!sheet) continue;
-        const rows = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, defval: "" }) as unknown[][];
+        const rows = XLSX.utils.sheet_to_json<unknown[]>(sheet, { header: 1, defval: "" });
         const header = (rows[0] ?? []).map((cell) => String(cell));
         const col = (name: string): number => header.indexOf(name);
         const keyCols = sheetName === "支出" ? ["支出账户"] : sheetName === "收入" ? ["收入账户"] : sheetName === "转账" ? ["转出账户", "转入账户"] : ["账户1", "账户2"];

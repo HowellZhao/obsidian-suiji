@@ -9,7 +9,7 @@ export class TagManagerModal extends Modal {
   onOpen(): void {
     this.modalEl.addClass("bookkeeping-modal", "suiji-manage-modal");
     this.setTitle("标签批量管理");
-    this.render();
+    void this.render();
   }
   onClose(): void { this.contentEl.empty(); }
 
