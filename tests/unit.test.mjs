@@ -166,7 +166,7 @@ test("processInbox 在写盘并发追加时不丢失新行", async () => {
 
 test("fmtMoney 遵循全局 numberGrouping 配置且版本号单一来源同步 manifest.json", () => {
   assert.equal(PLUGIN_VERSION, manifest.version);
-  assert.equal(PLUGIN_VERSION, "3.9.2");
+  assert.equal(PLUGIN_VERSION, "3.9.3");
   setMoneyGrouping("thousand");
   assert.equal(fmtMoney(123456.78), "123,456.78");
   setMoneyGrouping("wan");
