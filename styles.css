@@ -728,7 +728,10 @@
 .suiji-svg-wrap { position: relative; width: 100%; }
 .suiji-svg-chart { width: 100%; height: auto; display: block; overflow: visible; }
 
+.suiji-chart-host { position: relative; }
+
 .suiji-chart-tooltip {
+  display: none;
   position: absolute;
   z-index: 30;
   pointer-events: none;
@@ -742,6 +745,7 @@
   font-size: 11.5px;
   transform: translate(10px, -10px);
 }
+.suiji-chart-tooltip.is-open { display: block; }
 
 .suiji-chart-tooltip.is-right-side { transform: translate(calc(-100% - 10px), -10px); }
 .suiji-chart-tooltip-title { font-weight: 700; color: var(--text-normal); margin-bottom: 4px; }
@@ -1488,7 +1492,7 @@
 .theme-dark .suiji-editor-hint { color: #93c5fd; }
 .suiji-editor-actions { display: flex; gap: 8px; margin-top: 12px; flex-wrap: wrap; }
 
-.suiji-editor-attachments { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+.suiji-editor-attachments { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-top: 6px; }
 .suiji-attach-chip { position: relative; display: inline-flex; flex-direction: column; align-items: center; border: 1px solid var(--suiji-border); border-radius: 6px; padding: 3px; gap: 3px; }
 .suiji-attach-chip img { width: 58px; height: 58px; object-fit: cover; border-radius: 4px; cursor: zoom-in; }
 .suiji-attach-chip button {
@@ -3440,3 +3444,23 @@
   gap: 6px !important;
   max-width: 440px;
 }
+
+.suiji-svg-icon { display: block; flex-shrink: 0; overflow: visible; }
+.suiji-hidden-input { display: none; }
+.suiji-is-hidden { display: none !important; }
+.suiji-import-rate-input { width: 120px; }
+.suiji-mb-12 { margin-bottom: 12px; }
+.suiji-settings-usage-title { font-size: 13.5px; font-weight: 700; margin: 0 0 8px; color: var(--text-normal); }
+
+.suiji-selfcheck-host {
+  position: absolute;
+  left: -99999px;
+  top: 0;
+  width: 1180px;
+  height: 800px;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+.suiji-selfcheck-host.is-mobile-check { width: 390px; height: 844px; }
+.suiji-selfcheck-content { width: 1180px; height: 800px; box-sizing: border-box; }
+.suiji-selfcheck-content.is-mobile-check { width: 390px; height: 844px; }

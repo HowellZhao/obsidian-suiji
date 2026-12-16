@@ -67,7 +67,7 @@ node --test tests/unit.test.mjs
 
 ### 发布到 GitHub 与 Obsidian 社区市场 Checklist
 1. **仓库地址**：`manifest.json` 中的 `authorUrl` 已指向 `https://github.com/HowellZhao/obsidian-suiji`。
-2. **使用无 `v` 前缀的语义化 Tag 发布**（例如 `git tag 3.9.0 && git push origin 3.9.0`），`.github/workflows/release.yml` 会自动构建并上传 `main.js`、`manifest.json`、`styles.css`。
+2. **使用无 `v` 前缀的语义化 Tag 发布**（例如 `git tag 3.9.2 && git push origin 3.9.2`），`.github/workflows/release.yml` 会自动构建并上传 `main.js`、`manifest.json`、`styles.css`。
 3. 如提交至 `obsidianmd/obsidian-releases`，可在 `community-plugins.json` 末尾追加如下条目：
    ```json
    {
