@@ -260,9 +260,6 @@ export function closeAllDropdowns(fallbackScope?: HTMLElement): void {
     const html = el as HTMLElement & { removeClass?: (c: string) => void };
     if (typeof html.removeClass === "function") html.removeClass("is-open");
     else el.classList?.remove("is-open");
-    if (typeof html.setCssProps === "function") {
-      html.setCssProps({ top: "", left: "", "max-height": "", "min-width": "" });
-    }
   };
   if (typeof document !== "undefined") {
     document.querySelectorAll(".suiji-dropdown-panel.is-open").forEach(clearPanel);
@@ -325,7 +322,7 @@ function positionFixedDropdown(button: HTMLElement, panel: HTMLElement): void {
   const vh = window.innerHeight || 800;
   const margin = 10;
   const minW = Math.min(Math.max(215, Math.round(rect.width)), vw - margin * 2);
-  panel.style.minWidth = `${minW}px`;
+  panel.setCssProps({ "--suiji-dd-min-w": `${minW}px` });
 
   const panelW = Math.min(Math.max(panel.offsetWidth || minW, minW), vw - margin * 2);
   const left = Math.max(margin, Math.min(rect.left, vw - panelW - margin));
@@ -334,16 +331,21 @@ function positionFixedDropdown(button: HTMLElement, panel: HTMLElement): void {
   const maxAllowedH = Math.max(140, Math.round(vh * 0.56));
   const estH = Math.min(panel.scrollHeight || 280, maxAllowedH);
 
-  panel.style.left = `${Math.round(left)}px`;
+  let topPx = 0;
+  let maxHPx = maxAllowedH;
   if (spaceBelow >= Math.min(estH, 160) || spaceBelow >= spaceAbove) {
-    panel.style.top = `${Math.round(rect.bottom + 6)}px`;
-    panel.style.maxHeight = `${Math.max(120, Math.min(maxAllowedH, Math.floor(spaceBelow)))}px`;
+    topPx = Math.round(rect.bottom + 6);
+    maxHPx = Math.max(120, Math.min(maxAllowedH, Math.floor(spaceBelow)));
   } else {
-    const h = Math.max(120, Math.min(estH, Math.floor(spaceAbove)));
-    panel.style.maxHeight = `${h}px`;
-    const actualH = Math.min(panel.scrollHeight || h, h);
-    panel.style.top = `${Math.max(margin, Math.round(rect.top - actualH - 6))}px`;
+    maxHPx = Math.max(120, Math.min(estH, Math.floor(spaceAbove)));
+    const actualH = Math.min(panel.scrollHeight || maxHPx, maxHPx);
+    topPx = Math.max(margin, Math.round(rect.top - actualH - 6));
   }
+  panel.setCssProps({
+    "--suiji-dd-left": `${Math.round(left)}px`,
+    "--suiji-dd-top": `${topPx}px`,
+    "--suiji-dd-max-h": `${maxHPx}px`
+  });
 }
 
 /** 下拉面板按钮（筛选器通用，自动去除末尾冗余 caret，视口防溢出 fixed 定位） */
@@ -357,7 +359,6 @@ export function createDropdown(container: HTMLElement, label: string, render: (p
   const panel = wrapper.createDiv({ cls: "suiji-dropdown-panel" });
   const close = (): void => {
     panel.removeClass("is-open");
-    panel.setCssProps({ top: "", left: "", "max-height": "", "min-width": "" });
   };
   const toggle = (): void => {
     const willOpen = !panel.hasClass("is-open");

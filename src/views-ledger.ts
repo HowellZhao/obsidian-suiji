@@ -1033,11 +1033,10 @@ export class LedgerListComponent {
       const day = this.listEl!.createDiv({ cls: "suiji-day" });
       const header = day.createDiv({ cls: "suiji-day-header" });
       const parts = group.date.split("-");
-      header.createDiv({ cls: "suiji-day-date" }).append(
-        createSpan({ cls: "suiji-day-day", text: String(Number(parts[2])) }),
-        createSpan({ cls: "suiji-day-month", text: `${Number(parts[1])}月` }),
-        createSpan({ cls: "suiji-day-weekday", text: weekdayZh(group.date) })
-      );
+      const dateEl = header.createDiv({ cls: "suiji-day-date" });
+      dateEl.createSpan({ cls: "suiji-day-day", text: String(Number(parts[2])) });
+      dateEl.createSpan({ cls: "suiji-day-month", text: `${Number(parts[1])}月` });
+      dateEl.createSpan({ cls: "suiji-day-weekday", text: weekdayZh(group.date) });
       const stats = header.createDiv({ cls: "suiji-day-stats" });
       if (group.income > 0) {
         stats.createSpan({ text: "收 " });
@@ -1489,8 +1488,4 @@ export class LedgerListComponent {
       this.plugin.notice(`已导出 ${ids.length} 笔：${file.path}`);
     } catch (error) { this.plugin.notice(errorMessageZh(error)); }
   }
-}
-
-function createSpan(options: { cls: string; text: string }): HTMLElement {
-  return createEl("span", { cls: options.cls, text: options.text });
 }

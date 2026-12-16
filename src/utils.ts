@@ -2,7 +2,7 @@ import { normalizePath } from "obsidian";
 import type { DateDisplayFormat, Language, NumberGrouping, TimeDisplayFormat, YearMonthDisplayFormat } from "./types";
 export { evaluateAmount, evaluateSignedAmount } from "./expression";
 
-export const PLUGIN_VERSION = typeof __PLUGIN_VERSION__ === "string" ? __PLUGIN_VERSION__ : "3.9.2";
+export const PLUGIN_VERSION = typeof __PLUGIN_VERSION__ === "string" ? __PLUGIN_VERSION__ : "3.9.3";
 
 export function roundMoney(value: number): number {
   return Math.round((value + Number.EPSILON) * 100) / 100;
